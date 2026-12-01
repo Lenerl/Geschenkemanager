@@ -1,0 +1,571 @@
+<!doctype html>
+<html lang="de">
+ <head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Geschenk-Manager – Prototyp</title>
+  <style>
+   :root {
+    --primary: #2563eb;
+    --primary-hover: #1d4ed8;
+    --bg: #f8fafc;
+    --card: #ffffff;
+    --text: #0f172a;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --success: #16a34a;
+    --warning: #d97706;
+   }
+
+   * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+   }
+
+   body {
+    font-family:
+     system-ui,
+     -apple-system,
+     sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    padding: 16px;
+   }
+
+   .container {
+    max-width: 960px;
+    margin: 0 auto;
+   }
+
+   header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 24px;
+    padding-bottom: 16px;
+    border-bottom: 2px solid var(--border);
+   }
+
+   h1 {
+    font-size: 1.5rem;
+    color: var(--primary);
+   }
+   h2 {
+    font-size: 1.15rem;
+    margin-bottom: 12px;
+   }
+
+   .grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 20px;
+   }
+
+   @media (min-width: 768px) {
+    .grid {
+     grid-template-columns: 1fr 1.6fr;
+    }
+   }
+
+   .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+   }
+
+   label {
+    display: block;
+    font-size: 0.875rem;
+    font-weight: 600;
+    margin-bottom: 4px;
+    margin-top: 10px;
+   }
+
+   input,
+   select,
+   textarea {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 0.95rem;
+   }
+
+   button {
+    margin-top: 12px;
+    background: var(--primary);
+    color: white;
+    border: none;
+    padding: 9px 14px;
+    border-radius: 6px;
+    font-weight: 600;
+    cursor: pointer;
+    font-size: 0.9rem;
+   }
+
+   button:hover {
+    background: var(--primary-hover);
+   }
+   button.secondary {
+    background: #475569;
+   }
+   button.success {
+    background: var(--success);
+   }
+   button.small {
+    padding: 5px 10px;
+    font-size: 0.8rem;
+    margin-top: 6px;
+   }
+
+   .person-item {
+    padding: 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    margin-bottom: 8px;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+   }
+
+   .person-item.active {
+    border-color: var(--primary);
+    background: #eff6ff;
+   }
+
+   .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    background: #e2e8f0;
+   }
+
+   .badge.open {
+    background: #fef3c7;
+    color: var(--warning);
+   }
+   .badge.gifted {
+    background: #dcfce7;
+    color: var(--success);
+   }
+
+   .idea-card {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px;
+    margin-bottom: 10px;
+   }
+
+   .muted {
+    color: var(--muted);
+    font-size: 0.85rem;
+   }
+   .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 8px;
+   }
+  </style>
+ </head>
+ <body>
+  <div class="container">
+   <header>
+    <div>
+     <h1>🎁 Geschenk-Manager</h1>
+     <p class="muted">Prototyp – Persönliche Geschenkplanung & Historie</p>
+    </div>
+    <div>
+     <button class="secondary" onclick="showHtmlOverview()">
+      HTML-Gesamtübersicht
+     </button>
+    </div>
+   </header>
+
+   <div class="grid">
+    <!-- Linke Spalte: Personenverwaltung (PSP 4.1) -->
+    <div>
+     <div class="card">
+      <h2>1. Personen</h2>
+      <div id="personList"></div>
+
+      <form id="personForm">
+       <label for="personName">Neue Person</label>
+       <input type="text" id="personName" placeholder="z. B. Jonas" required />
+       <label for="personBirthday">Geburtstag</label>
+       <input type="date" id="personBirthday" required />
+       <button type="submit">Person hinzufügen</button>
+      </form>
+     </div>
+    </div>
+
+    <!-- Rechte Spalte: Ideen, Aufgaben, Historie & Katalog (PSP 4.2 & 4.4) -->
+    <div>
+     <div class="card" id="detailArea">
+      <h2 id="selectedPersonTitle">Bitte eine Person auswählen</h2>
+      <p class="muted" id="selectedPersonMeta"></p>
+
+      <!-- Formular für neue Geschenkidee -->
+      <form
+       id="ideaForm"
+       style="
+        margin-top: 14px;
+        padding-top: 14px;
+        border-top: 1px solid var(--border);
+       "
+      >
+       <h3>Neue Idee festhalten</h3>
+       <label for="ideaTitle">Idee / Titel</label>
+       <input
+        type="text"
+        id="ideaTitle"
+        placeholder="z. B. Keramik-Workshop"
+        required
+       />
+
+       <label for="ideaOccasion">Anlass</label>
+       <select id="ideaOccasion">
+        <option value="Geburtstag">Geburtstag</option>
+        <option value="Weihnachten">Weihnachten</option>
+        <option value="Sonstiges">Sonstiges</option>
+       </select>
+
+       <label for="ideaLink">Link (optional, http/https)</label>
+       <input type="url" id="ideaLink" placeholder="https://..." />
+
+       <label for="ideaTasks">Offene Aufgaben / Notizen</label>
+       <input
+        type="text"
+        id="ideaTasks"
+        placeholder="z. B. Gutschein prüfen, Termin klären"
+       />
+
+       <button type="submit">Idee speichern</button>
+      </form>
+
+      <!-- Aktuelle Ideen -->
+      <div style="margin-top: 20px">
+       <h3>Geplante Ideen</h3>
+       <div id="ideasList"></div>
+      </div>
+
+      <!-- Vorschlagskatalog (PSP 4.4) -->
+      <div
+       style="
+        margin-top: 20px;
+        padding-top: 14px;
+        border-top: 1px solid var(--border);
+       "
+      >
+       <h3>Passende Vorschläge aus dem Katalog</h3>
+       <p class="muted">Abgleich mit bisherigen Ideen & Geschenken</p>
+       <div id="catalogSuggestions"></div>
+      </div>
+
+      <!-- Vergangene Geschenke (Historie) -->
+      <div
+       style="
+        margin-top: 20px;
+        padding-top: 14px;
+        border-top: 1px solid var(--border);
+       "
+      >
+       <h3>Geschenkhistorie (bereits verschenkt)</h3>
+       <div id="historyList"></div>
+      </div>
+     </div>
+    </div>
+   </div>
+  </div>
+
+  <script>
+   // Katalog für regelbasierte Vorschläge (PSP 4.4)
+   const CATALOG = [
+    {
+     title: "Töpferkurs für Einsteiger",
+     category: "Kreativ",
+     keywords: ["keramik", "töpfern", "workshop", "kunst"],
+    },
+    {
+     title: "Keramik-Starterset für Zuhause",
+     category: "Kreativ",
+     keywords: ["keramik", "töpfern", "workshop"],
+    },
+    {
+     title: "Kochkurs Regional & Saisonal",
+     category: "Erlebnis",
+     keywords: ["kochen", "essen", "workshop", "gutschein"],
+    },
+    {
+     title: "Hochwertiges Notizbuch & Füller",
+     category: "Alltag",
+     keywords: ["buch", "lesen", "schreiben"],
+    },
+    {
+     title: "Thermobecher aus Edelstahl",
+     category: "Outdoor",
+     keywords: ["kaffee", "wandern", "reisen"],
+    },
+   ];
+
+   // Beispieldaten (analog zur Mia-&-Jonas-Story aus MS 2)
+   const defaultData = {
+    persons: [
+     { id: "p1", name: "Jonas", birthday: "1998-12-04" },
+     { id: "p2", name: "Mama", birthday: "1968-05-19" },
+    ],
+    items: [
+     {
+      id: "i1",
+      personId: "p1",
+      title: "Keramik-Workshop",
+      occasion: "Geburtstag",
+      link: "https://example.org/keramik-workshop",
+      tasks: "Gibt es einen Gutschein? Kann Jonas den Termin selbst wählen?",
+      status: "idea", // "idea" | "gifted"
+      giftedDate: null,
+     },
+     {
+      id: "i2",
+      personId: "p1",
+      title: "Kaffee-Rösterei Probierset",
+      occasion: "Weihnachten",
+      link: "",
+      tasks: "",
+      status: "gifted",
+      giftedDate: "2025-12-24",
+     },
+    ],
+   };
+
+   // Datenschicht (später 1:1 durch Supabase-Queries ersetzbar)
+   let state =
+    JSON.parse(localStorage.getItem("geschenk_manager_demo")) || defaultData;
+   let selectedPersonId = state.persons[0]?.id || null;
+
+   function saveState() {
+    localStorage.setItem("geschenk_manager_demo", JSON.stringify(state));
+   }
+
+   function escapeHtml(str) {
+    const div = document.createElement("div");
+    div.textContent = str || "";
+    return div.innerHTML;
+   }
+
+   function renderPersons() {
+    const container = document.getElementById("personList");
+    container.innerHTML = "";
+    state.persons.forEach((person) => {
+     const div = document.createElement("div");
+     div.className =
+      "person-item" + (person.id === selectedPersonId ? " active" : "");
+     div.innerHTML = `
+          <div>
+            <strong>${escapeHtml(person.name)}</strong><br>
+            <span class="muted">Geburtstag: ${escapeHtml(person.birthday)}</span>
+          </div>
+          <span>&rarr;</span>
+        `;
+     div.onclick = () => {
+      selectedPersonId = person.id;
+      renderAll();
+     };
+     container.appendChild(div);
+    });
+   }
+
+   function renderDetails() {
+    const person = state.persons.find((p) => p.id === selectedPersonId);
+    if (!person) return;
+
+    document.getElementById("selectedPersonTitle").textContent =
+     `Planung für ${person.name}`;
+    document.getElementById("selectedPersonMeta").textContent =
+     `Geburtstag: ${person.birthday}`;
+
+    const personItems = state.items.filter((i) => i.personId === person.id);
+    const ideas = personItems.filter((i) => i.status === "idea");
+    const gifted = personItems.filter((i) => i.status === "gifted");
+
+    // Ideen rendern
+    const ideasList = document.getElementById("ideasList");
+    ideasList.innerHTML = ideas.length
+     ? ""
+     : "<p class='muted'>Noch keine offenen Ideen gespeichert.</p>";
+    ideas.forEach((item) => {
+     const card = document.createElement("div");
+     card.className = "idea-card";
+     const safeLink =
+      item.link && /^https?:\/\//i.test(item.link)
+       ? `<p><a href="${escapeHtml(item.link)}" target="_blank" rel="noopener">Link öffnen</a></p>`
+       : "";
+     card.innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <strong>${escapeHtml(item.title)}</strong>
+            <span class="badge open">${escapeHtml(item.occasion)}</span>
+          </div>
+          ${safeLink}
+          ${item.tasks ? `<p class="muted">Offen: ${escapeHtml(item.tasks)}</p>` : ""}
+          <div class="actions">
+            <button class="success small" onclick="markAsGifted('${item.id}')">Als verschenkt speichern</button>
+          </div>
+        `;
+     ideasList.appendChild(card);
+    });
+
+    // Historie rendern
+    const historyList = document.getElementById("historyList");
+    historyList.innerHTML = gifted.length
+     ? ""
+     : "<p class='muted'>Noch keine vergangenen Geschenke dokumentiert.</p>";
+    gifted.forEach((item) => {
+     const card = document.createElement("div");
+     card.className = "idea-card";
+     card.innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <strong>${escapeHtml(item.title)}</strong>
+            <span class="badge gifted">Verschenkt (${escapeHtml(item.giftedDate)})</span>
+          </div>
+          <p class="muted">Anlass: ${escapeHtml(item.occasion)}</p>
+        `;
+     historyList.appendChild(card);
+    });
+
+    renderCatalogSuggestions(person, personItems);
+   }
+
+   // Regelbasierter Abgleich für Vorschlagskatalog (Q1 / PSP 4.4)
+   function renderCatalogSuggestions(person, personItems) {
+    const container = document.getElementById("catalogSuggestions");
+    const existingTitles = personItems.map((i) => i.title.toLowerCase());
+    const combinedText = existingTitles.join(" ");
+
+    let matches = CATALOG.filter(
+     (cat) =>
+      !existingTitles.includes(cat.title.toLowerCase()) &&
+      cat.keywords.some((kw) => combinedText.includes(kw)),
+    );
+
+    // Fallback: allgemeine Vorschläge anzeigen, die noch nicht vorhanden sind
+    if (matches.length === 0) {
+     matches = CATALOG.filter(
+      (cat) => !existingTitles.includes(cat.title.toLowerCase()),
+     ).slice(0, 2);
+    }
+
+    container.innerHTML = "";
+    matches.forEach((match) => {
+     const div = document.createElement("div");
+     div.className = "idea-card";
+     div.innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <div>
+              <strong>${escapeHtml(match.title)}</strong>
+              <span class="muted"> (${escapeHtml(match.category)})</span>
+            </div>
+            <button class="small" onclick="adoptSuggestion('${escapeHtml(match.title)}')">Übernehmen</button>
+          </div>
+        `;
+     container.appendChild(div);
+    });
+   }
+
+   function markAsGifted(itemId) {
+    const item = state.items.find((i) => i.id === itemId);
+    if (!item || item.status === "gifted") return; // Verhindert doppelte Einträge (Q3)
+    item.status = "gifted";
+    item.giftedDate = new Date().toISOString().split("T")[0];
+    saveState();
+    renderAll();
+   }
+
+   function adoptSuggestion(title) {
+    if (!selectedPersonId) return;
+    state.items.push({
+     id: "i" + Date.now(),
+     personId: selectedPersonId,
+     title: title,
+     occasion: "Geburtstag",
+     link: "",
+     tasks: "Aus Vorschlagskatalog übernommen",
+     status: "idea",
+     giftedDate: null,
+    });
+    saveState();
+    renderAll();
+   }
+
+   function showHtmlOverview() {
+    const win = window.open("", "_blank");
+    let rows = state.items
+     .map((item) => {
+      const p = state.persons.find((x) => x.id === item.personId);
+      return `<tr>
+          <td>${escapeHtml(p?.name)}</td>
+          <td>${escapeHtml(item.title)}</td>
+          <td>${escapeHtml(item.occasion)}</td>
+          <td>${item.status === "gifted" ? "Verschenkt (" + escapeHtml(item.giftedDate) + ")" : "Geplante Idee"}</td>
+        </tr>`;
+     })
+     .join("");
+
+    win.document.write(`
+        <!DOCTYPE html><html lang="de"><head><meta charset="UTF-8"><title>Gesamtübersicht</title>
+        <style>body{font-family:sans-serif;padding:20px}table{border-collapse:collapse;width:100%}th,td{border:1px solid #ccc;padding:8px;text-align:left}</style>
+        </head><body><h1>Vollständige Geschenk-Übersicht</h1>
+        <table><thead><tr><th>Person</th><th>Geschenk / Idee</th><th>Anlass</th><th>Status</th></tr></thead>
+        <tbody>${rows}</tbody></table></body></html>
+      `);
+    win.document.close();
+   }
+
+   document.getElementById("personForm").onsubmit = (e) => {
+    e.preventDefault();
+    const name = document.getElementById("personName").value.trim();
+    const birthday = document.getElementById("personBirthday").value;
+    if (!name || !birthday) return;
+    const newPerson = { id: "p" + Date.now(), name, birthday };
+    state.persons.push(newPerson);
+    selectedPersonId = newPerson.id;
+    e.target.reset();
+    saveState();
+    renderAll();
+   };
+
+   document.getElementById("ideaForm").onsubmit = (e) => {
+    e.preventDefault();
+    if (!selectedPersonId) return;
+    state.items.push({
+     id: "i" + Date.now(),
+     personId: selectedPersonId,
+     title: document.getElementById("ideaTitle").value.trim(),
+     occasion: document.getElementById("ideaOccasion").value,
+     link: document.getElementById("ideaLink").value.trim(),
+     tasks: document.getElementById("ideaTasks").value.trim(),
+     status: "idea",
+     giftedDate: null,
+    });
+    e.target.reset();
+    saveState();
+    renderAll();
+   };
+
+   function renderAll() {
+    renderPersons();
+    renderDetails();
+   }
+
+   renderAll();
+  </script>
+ </body>
+</html>
